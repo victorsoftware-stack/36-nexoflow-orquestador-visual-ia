@@ -17,18 +17,14 @@ function createDb(): NeonDb | PgDb {
     process.env.DATABASE_URL ||
     "postgresql://postgres:postgres@localhost:5432/nexoflow";
 
-  const isLocalOrPg =
-    process.env.DB_DRIVER === "pg" ||
-    connectionString.includes("localhost") ||
-    connectionString.includes("127.0.0.1") ||
-    !connectionString.includes("neon.tech");
+  const useNeonHttp = process.env.DB_DRIVER === "neon-http";
 
-  if (isLocalOrPg) {
+  if (!useNeonHttp) {
     const pool =
       globalForDb.__nexoflowPool ??
       new Pool({
         connectionString,
-        max: 10,
+        max: 5,
       });
     globalForDb.__nexoflowPool = pool;
     return drizzlePg(pool, { schema });

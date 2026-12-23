@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./env";
 import { eq } from "drizzle-orm";
 import { db, closeDbPool } from "./index";
 import {

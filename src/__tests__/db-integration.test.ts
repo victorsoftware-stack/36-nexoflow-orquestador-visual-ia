@@ -1,3 +1,4 @@
+import "@/db/env";
 import { describe, it, expect, afterAll } from "vitest";
 import { eq } from "drizzle-orm";
 import { db, closeDbPool } from "@/db";
