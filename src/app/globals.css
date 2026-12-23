@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --nf-bg: #f8fafc;
+  --nf-surface: #ffffff;
+  --nf-border: #e2e8f0;
+  --nf-text: #0f172a;
+  --nf-muted: #64748b;
+  --nf-dot: rgba(99, 102, 241, 0.16);
+}
+
+.dark {
+  --nf-bg: #0b1120;
+  --nf-surface: #111827;
+  --nf-border: #1e293b;
+  --nf-text: #f1f5f9;
+  --nf-muted: #94a3b8;
+  --nf-dot: rgba(56, 189, 248, 0.15);
+}
+
+body {
+  background-color: var(--nf-bg);
+  color: var(--nf-text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Subtle thematic neural / node-graph background without hurting contrast */
+.nexoflow-bg {
+  background-color: var(--nf-bg);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 22%, rgba(6, 182, 212, 0.07), transparent 38%),
+    radial-gradient(var(--nf-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.dark .nexoflow-bg {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.14), transparent 38%),
+    radial-gradient(circle at 88% 22%, rgba(6, 182, 212, 0.12), transparent 40%),
+    radial-gradient(var(--nf-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* React Flow theme integration */
+.react-flow__controls {
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+  border: 1px solid var(--nf-border) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+}
+
+.dark .react-flow__controls-button {
+  background-color: #111827 !important;
+  color: #e2e8f0 !important;
+  border-bottom-color: #1e293b !important;
+}
+
+.dark .react-flow__controls-button:hover {
+  background-color: #1e293b !important;
+}
+
+.dark .react-flow__minimap {
+  background-color: #0f172a !important;
+  border: 1px solid #1e293b !important;
+}
+
+.react-flow__edge.animated path {
+  stroke: #06b6d4 !important;
+  stroke-width: 2.5px !important;
+}
