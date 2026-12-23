@@ -1,0 +1,71 @@
+name: Security — OWASP, SAST & Dependency Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dependency-and-unit-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (high/critical)
+        run: npm audit --audit-level=high
+      - name: Automated OWASP Security Tests (SSRF, RCE, XSS, Crypto, RBAC)
+        run: npm run test:security
+
+  semgrep-sast:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep SAST (OWASP Top 10 & TypeScript/Next.js)
+        run: semgrep scan --config p/owasp-top-ten --config p/typescript --error --exclude node_modules --exclude .next --exclude drizzle
+
+  zap-baseline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nexoflow_zap
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nexoflow_zap
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/nexoflow_zap
+      DB_DRIVER: pg
+      CREDENTIALS_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      AUTH_SECRET: zap-test-auth-secret-at-least-32-characters-long
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run build
+      - name: Start NexoFlow server
+        run: |
+          npm run start -- -p 3000 -H 127.0.0.1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health; then break; fi
+            sleep 1
+          done
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: "http://127.0.0.1:3000"
+          allow_issue_writing: false
+          fail_action: false
